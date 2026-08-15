@@ -50,6 +50,11 @@
 #define MILLENNIUM_UPDATER_TEMP_DIR "millennium-updater-temp-files"
 #define MILLENNIUM_UPDATER_LEGACY_SHIM_TEMP_DIR "millennium-updater-legacy-shim-temp"
 
+namespace
+{
+constexpr bool CORE_SELF_UPDATES_DISABLED = true;
+}
+
 /**
  * Uncomment to enable dry-run mode (skips actual download/extraction).
  * This is VERY helpful when debugging this shit ass updater
@@ -89,6 +94,11 @@ std::string millennium_updater::parse_version(const std::string& version)
 
 void millennium_updater::check_for_updates(const std::string& channel_override)
 {
+    if constexpr (CORE_SELF_UPDATES_DISABLED) {
+        logger.log("Millennium core self-updates are disabled in the Mugi build.");
+        return;
+    }
+
 #ifdef DISTRO_NIX
     logger.log("Skipping update check on Nix-based releases");
     return;
@@ -440,6 +450,11 @@ bool millennium_updater::is_pending_restart()
 
 void millennium_updater::update(const std::string& downloadUrl, const size_t downloadSize, bool background)
 {
+    if constexpr (CORE_SELF_UPDATES_DISABLED) {
+        logger.warn("Ignoring Millennium core update request in the Mugi build.");
+        return;
+    }
+
     {
         std::lock_guard<std::mutex> lock(m_state_mutex);
 

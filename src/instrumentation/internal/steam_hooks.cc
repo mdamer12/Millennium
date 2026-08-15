@@ -413,10 +413,10 @@ static std::once_flag g_tier0_hook_once;
 
 HMODULE steam_tier0_module;
 
-INT hooked_create_simple_process(const char* a1, char a2, const char* lp_multi_byte_str)
+INT hooked_create_simple_process(const char* a1, char a2, const char* lp_multi_byte_str, const char* working_directory)
 {
-    auto orig = reinterpret_cast<INT(__cdecl*)(const char*, char, const char*)>(snare_inline_get_trampoline(g_create_hook));
-    return orig(Plat_HookedCreateSimpleProcess(a1), a2, lp_multi_byte_str);
+    auto orig = reinterpret_cast<INT(__cdecl*)(const char*, char, const char*, const char*)>(snare_inline_get_trampoline(g_create_hook));
+    return orig(Plat_HookedCreateSimpleProcess(a1), a2, lp_multi_byte_str, working_directory);
 }
 
 BOOL WINAPI hooked_create_process_internal_w(HANDLE hUserToken, LPCWSTR lpApplicationName, LPWSTR lpCommandLine, LPSECURITY_ATTRIBUTES lpProcessAttributes,
